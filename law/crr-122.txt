@@ -1,0 +1,9 @@
+Article 122 CRR: Exposures to corporates
+Text from: Regulation (EU) No 575/2013, Regulation (EU) 2024/1623
+
+1. Exposures for which a credit assessment by a nominated ECAI is available shall be assigned a risk weight according to Table 6 which corresponds to the credit assessment of the ECAI in accordance with Article 136.
+[…]
+Table 1
+Credit quality step | 1 | 2 | 3 | 4 | 5 | 6 | Risk weight | 20 % | 50 % | 75 % | 100 % | 150 % | 150 %
+[…]
+2. Exposures for which such a credit assessment is not available shall be assigned a risk weight of 100 %.

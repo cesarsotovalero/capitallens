@@ -1,0 +1,12 @@
+deal "An office building in Gothenburg, let to tenants"
+
+borrower = company
+sales = 2bn
+drawn = 650m
+years = 5
+property = commercial
+property_value = 1bn
+rent_pays = yes
+pd = 0.6%
+lgd = 20%
+method = advanced

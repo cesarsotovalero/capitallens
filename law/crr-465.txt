@@ -1,0 +1,25 @@
+Article 465 CRR: Transitional arrangements for the output floor
+Text from: Regulation (EU) 2024/1623
+
+1. By way of derogation from Article 92(3), first subparagraph, and without prejudice to the derogation set out in Article 92(3), second subparagraph, institutions may apply the following factor x where calculating TREA:
+(a) 50 % during the period from 1 January 2025 to 31 December 2025;
+(b) 55 % during the period from 1 January 2026 to 31 December 2026;
+(c) 60 % during the period from 1 January 2027 to 31 December 2027;
+(d) 65 % during the period from 1 January 2028 to 31 December 2028;
+(e) 70 % during the period from 1 January 2029 to 31 December 2029.
+2. By way of derogation from Article 92(3), first subparagraph, and without prejudice to the derogation set out in Article 92(3), second subparagraph, institutions may, until 31 December 2029, apply the following formula where calculating TREA:
+For the purposes of that calculation, institutions shall take into account the applicable factor x referred to in paragraph 1.
+3. By way of derogation from Article 92(5), point (a)(ii), and without prejudice to the derogation set out in Article 92(3), second subparagraph, institutions may, until 31 December 2032, assign a risk weight of 65 % to exposures to corporates for which no credit assessment by a nominated ECAI is available and provided that those institutions’ estimates of the PD of those obligors, calculated in accordance with Part Three, Title II, Chapter 3, are no greater than 0,5 %.
+EBA and ESMA, in cooperation with EIOPA, shall monitor the use of the transitional treatment laid down in the first subparagraph and assess, in particular:
+(a) the availability of credit assessments by nominated ECAIs for corporates and the extent to which that affects institutions’ lending towards corporates;
+(b) the development of credit rating agencies, barriers to entry to the market for new credit rating agencies, the rate of uptake by corporates choosing to be rated by one or more of those agencies, and impediments to the availability of credit assessments for corporates by ECAIs;
+(c) possible measures to address the impediments, taking into account differences across economic sectors and geographical areas and the development of private or publicly led solutions such as credit scoring, private ratings mandated by institutions, as well as central bank ratings;
+(d) the appropriateness of the risk-weighted exposure amounts of unrated corporate exposures and their implications for financial stability;
+(e) the approaches of third countries concerning the application of the output floor to corporate exposures and long-term level playing field considerations that could arise as a result;
+(f) compliance with related internationally agreed standards developed by the BCBS.
+EBA and ESMA, in cooperation with EIOPA, shall submit a report with their findings to the Commission by 10 July 2029.
+On the basis of that report and taking due account of the related internationally agreed standards developed by the BCBS, the Commission shall, where appropriate, submit to the European Parliament and to the Council a legislative proposal by 31 December 2031.
+4. By way of derogation from Article 92(5), point (a)(iv), and without prejudice to the derogation set out in Article 92(3), second subparagraph, institutions shall, until 31 December 2029, replace alpha by 1 in the calculation of the exposure value for the contracts listed in Annex II in accordance with the approaches set out in Part Three, Title II, Chapter 6, Section 3 where the same exposure values are calculated in accordance with the approach set out in Part Three, Title II, Chapter 6, Section 6 for the purposes of the total un-floored risk exposure amount.
+5. By way of derogation from Article 92(5), point (a)(ii), and without prejudice to the derogation set out in Article 92(3), second subparagraph, and provided that all conditions set out in paragraph 8 of this Article are met, Member States may allow institutions to assign:
+(a) until 31 December 2032, a risk weight of 10 % to the part of the exposures secured by mortgages on residential property up to 55 % of the property value determined in accordance with Article 125(1), first subparagraph; and
+(b) until 31 December 2029, a risk weight of 45 % to any remaining part of the exposures secured by mortgages on residential property up to 80 % of the property value determined in accordance with Article 125(1), first subparagraph, provided that the adjustment to own funds requirements for credit risk referred to in Article 501 is not applied.

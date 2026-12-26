@@ -1,0 +1,10 @@
+Article 162 CRR: Maturity
+Text from: Regulation (EU) 2024/1623
+
+1. For exposures for which an institution has not received permission from the competent authority to use own estimates of LGD, the maturity value (M) shall be applied consistently and, either be set at 2,5 years, except for exposures arising from securities financing transactions, for which M shall be 0,5 years, or, alternatively, be calculated in accordance with paragraph 2.
+[…]
+For exposures for which an institution applies own estimates of LGD, the maturity value (M) shall be calculated using periods expressed in years, as set out in this paragraph and subject to paragraphs 3, 4 and 5 of this Article. M shall be no greater than five years, except in the cases specified in Article 384(2) where M as specified therein shall be used. M shall be calculated as follows in each of the following cases:
+[…]
+(f) for any instrument other than those referred to in this paragraph or when an institution is not in a position to calculate M as set out in point (a), M shall be the maximum remaining time, in years, that the obligor is permitted to take to fully discharge its contractual obligations, including the principal, interest, and fees, where M shall be at least one year;
+[…]
+4. For exposures to corporates established in the Union which are not large corporates, institutions may choose to set for all such exposures M as set out in paragraph 1 instead of applying paragraph 2.

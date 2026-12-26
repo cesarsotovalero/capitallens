@@ -1,0 +1,24 @@
+Article 164 CRR: Loss Given Default (LGD) of retail exposures
+Text from: Regulation (EU) 2024/1623
+
+4. For the sole purpose of calculating risk-weighted exposure amounts and expected loss amounts for retail exposures, and in particular pursuant to Article 154(1), point (ii), Article 157, and Article 158(1), (5) and (10), the LGD values for each exposure used as an input of the risk-weighted exposure amounts and expected loss formulae shall not be less than the LGD input floor values set out in Table 1, calculated in accordance with paragraph 4a of this Article:
+Table 1
+LGD input floors (LGDfloor) for retail exposures
+Exposure without FCP (LGDU-floor)
+Exposure secured by FCP (LGDS-floor)
+Retail exposure secured by residential property
+N/A
+Retail exposure secured by residential property
+5 % | QRRE | 50 % | QRRE | N/A | Other retail exposure | 30 %
+Other retail exposure secured by financial collateral
+0 % | Other retail exposure secured by receivables | 10 %
+Other retail exposure secured by residential property or commercial immovable property
+10 %
+Other retail exposure secured by other physical collateral
+15 %
+[…]
+4a. For the purposes of paragraph 4, the following shall apply:
+(a) LGD input floors in paragraph 4, Table 1 shall be applicable for exposures secured by funded credit protection when the funded credit protection is eligible pursuant to this Chapter;
+(b) except for retail exposures secured by residential property, the LGD input floors in paragraph 4, Table 1, of this Article shall be applicable to exposures fully secured by funded credit protection where the value of the FCP, after the application of the relevant volatility adjustments in accordance with Article 230, is equal to or exceeds the exposure value of the underlying exposure; for the purpose of the application of the relevant related adjustments, Hc and Hfx, in accordance with Article 230, funded credit protection shall be eligible pursuant to this Chapter;
+(c) except for retail exposures secured by residential property, the applicable LGD input floor for an exposure partially secured by funded credit protection is calculated in accordance with the formula set out in Article 161(6);
+(d) for retail exposures secured by residential property, the applicable LGD input floor shall be fixed at 5 % irrespective of the level of collateral provided by the residential property.

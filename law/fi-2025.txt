@@ -1,0 +1,18 @@
+Finansinspektionen, September 2025: risk weight floors under Article 458 CRR (short quotes)
+Text from: the notifications to the ESRB and the Commission (April 2025) and the decisions of 15 September 2025, FI Dnr 25-12911 and 25-12912, at www.fi.se
+
+Decision, news of 17 September 2025:
+från den 31 december 2025 till och med den 30 december 2027 för svenska bolån
+från den 30 september 2025 till och med den 29 september 2027 för svenska kommersiella fastigheter
+25 procent för svenska bolån, 35 procent för svenska kommersiella fastigheter och 25 procent för svenska kommersiella bostadsfastigheter
+[…]
+Notification on mortgages, section 2.2:
+Exposures in Sweden secured by immovable property within the exposure class 'retail exposures'
+[…]
+Notification on commercial property, section 2.2:
+exposures in Sweden collateralised by commercial and residential immovable properties
+[…]
+multi-dwelling properties where the purpose of the property is not commercial (for example housing associations that are owned by the residents and that are not profit making) or where the number of dwellings is less than four
+[…]
+Decision on commercial property, excluded:
+fastigheter där mer än 50 procent av fastigheten används för egen verksamhet (inte uthyrning)

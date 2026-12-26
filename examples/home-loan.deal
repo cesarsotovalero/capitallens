@@ -1,0 +1,9 @@
+deal "A home loan"
+
+borrower = person
+drawn = 3m
+years = 30
+property = home
+property_value = 5m
+pd = 0.27%
+lgd = 14%

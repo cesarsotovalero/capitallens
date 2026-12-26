@@ -1,0 +1,196 @@
+# What somebody has to know about a deal. Everything else follows from the rules.
+
+section "Who borrows"
+
+input borrower "Borrower" one of
+  person "A person",
+  housing_association "A housing association",
+  company "A company",
+  public_housing "A public housing company",
+  project "A project company",
+  region "A Swedish region or municipality",
+  state "The Swedish state",
+  bank "A bank"
+  default company
+  help "A housing association is a bostadsrättsförening."
+input sales "Yearly sales of its group" money default 2bn
+input rating "Credit rating" one of
+  none "No rating",
+  step1 "AAA to AA−",
+  step2 "A+ to A−",
+  step3 "BBB+ to BBB−",
+  step4 "BB+ to BB−",
+  step5 "B+ to B−",
+  step6 "CCC+ or lower"
+  default none
+  help "From a rating agency. Banks rate the others themselves, with the chance of default below."
+input bank_grade "Grade of a bank without a rating" one of
+  strong "A, with CET1 of 14% and leverage of 5% or more",
+  a "A, meets all requirements and buffers",
+  b "B, meets the requirements without the buffers",
+  c "C, the rest"
+  default a
+input project_phase "Phase of the project" one of
+  building "Not running yet",
+  running "Running",
+  safe "Running, with well protected lenders"
+  default building
+
+section "Loan"
+
+input drawn "Paid out" money default 100m
+input undrawn "Promised, not paid out" money default 0
+input undrawn_kind "Kind of promise" one of
+  firm "A firm promise to lend",
+  cancellable "The bank can cancel it at any time",
+  credit_guarantee "The bank guarantees a debt",
+  performance_guarantee "The bank guarantees work, such as a performance bond",
+  trade "A letter of credit for goods"
+  default firm
+input years "Years until it is paid back" years default 5
+input subordinated "Paid after other debt" yes_or_no default no
+input foreign_currency "In another currency than the income of the person" yes_or_no default no
+
+section "Property"
+
+input property "Mortgage on" one of
+  none "Nothing",
+  home "Homes",
+  commercial "Offices, shops, factories or hotels",
+  building_site "A building site"
+  default none
+input property_value "Value of the property" money default 0
+input rent_pays "Rent from tenants pays the loan" yes_or_no default no
+input presold "Homes, with enough of them sold or enough own money in" yes_or_no default no
+
+section "Guarantee and other security"
+
+input guarantor "Guaranteed by" one of
+  nobody "Nobody",
+  state "The Swedish state, such as EKN",
+  region "A Swedish region or municipality",
+  bank "A bank",
+  company "A company, such as the parent"
+  default nobody
+input guaranteed "Part that is guaranteed" percent default 50%
+input guarantor_rating "Rating of the guarantor" one of
+  none "No rating",
+  step1 "AAA to AA−",
+  step2 "A+ to A−",
+  step3 "BBB+ to BBB−",
+  step4 "BB+ to BB−",
+  step5 "B+ to B−",
+  step6 "CCC+ or lower"
+  default step2
+input guarantee_years "Years that the guarantee lasts" years default years
+input guarantee_currency "The guarantee is in another currency" yes_or_no default no
+input collateral "Pledged to the bank" one of
+  nothing "Nothing",
+  cash "Money on an account",
+  government_bonds "Swedish government bonds, up to 5 years",
+  shares "Shares of a main index",
+  receivables "Invoices",
+  machines "Machines or stock"
+  default nothing
+input collateral_value "Value of what is pledged" money default 0
+input collateral_currency "It is in another currency" yes_or_no default no
+
+section "The bank's own estimates"
+
+input method "Method of the bank" one of
+  standard "The standard rules of the law",
+  foundation "Own estimates of default (foundation IRB)",
+  advanced "Own estimates of default and loss (advanced IRB)"
+  default if borrower is person|housing_association then advanced else foundation
+input pd "Chance of default in a year" percent
+  default by borrower (person: 0.27%, housing_association: 0.1%, bank: 0.05%, else 0.5%)
+input lgd "Part lost after a default" percent
+  default if property is home then 14% else 35%
+  help "What the bank itself expects to lose in a bad year, with the security of the loan counted in."
+
+section "Price"
+
+input margin "Margin over the bank's own cost of money" percent
+  default by borrower (person: 0.9%, housing_association: 0.7%, else 1.6%)
+input commitment_fee "Fee for what is not paid out" percent default 35% * margin
+input arrangement_fee "Fee at the start" percent default 0%
+input running_cost "Yearly cost of the loan for the bank" percent default 0.2%
+input target_return "Return that the owners of the bank want" percent default 12%
+input tax "Company tax" percent default 20.6%
+
+section "Bank"
+
+input bank "Bank" one of
+  handelsbanken "Handelsbanken",
+  swedbank "Swedbank",
+  other "Another bank"
+  default handelsbanken
+input bank_own "Its risk-weighted assets with own models" money
+  default by bank (handelsbanken: 525_741m, swedbank: 733_190m, else 500bn)
+  help "Without what the Swedish floors add."
+input bank_floors "What the Swedish floors add" money
+  default by bank (handelsbanken: 253_988m, swedbank: 198_900m, else 200bn)
+  help "In the reports of the banks, this includes the similar floors for loans in Norway."
+input bank_standard "Its risk-weighted assets under the standard rules" money
+  default by bank (handelsbanken: 980_433m, swedbank: 1_099_089m, else 900bn)
+input requirement "Core capital (CET1) that it must hold" percent
+  default by bank (handelsbanken: 14.2%, swedbank: 14.32%, else 14%)
+  help "The minimum of 4.5%, its own Pillar 2 requirement and all buffers, as a part of its risk-weighted assets."
+input year "Year" number default 2026
+input floors_go_on "Finansinspektionen extends the Swedish floors after 2027" yes_or_no default yes
+input euro "Kronor for one euro" number default 11
+
+section "Derivatives with the same customer"
+
+input margined "Daily exchange of money for changes in value" yes_or_no default no
+input threshold "Change in value without an exchange" money default 0
+input minimum_transfer "Smallest amount that is exchanged" money default 5m
+input exchanged "Money received for changes in value" money default 0
+input independent_amount "Other security received" money default 0
+input margin_days "Business days to close the deals after a default" number default 10
+
+section "Derivative"
+
+input asset "Kind" one of
+  interest "Interest rate",
+  currency "Currency",
+  credit "Credit",
+  equity "Shares",
+  commodity "Commodity"
+  each trade default interest
+input underlying "Currency, pair or name" text each trade default SEK
+input notional "Amount" money each trade
+input ends "Years until it ends" years each trade
+input starts "Years until it starts" years each trade default 0
+input matures "Years until everything is settled" years each trade default ends
+input position "The bank gains when the rate or price" one of
+  up "Goes up",
+  down "Goes down"
+  each trade default up
+input market_value "Value for the bank today" money each trade default 0
+input option "Option" one of
+  no_option "No option",
+  bought_call "Bought call",
+  sold_call "Sold call",
+  bought_put "Bought put",
+  sold_put "Sold put"
+  each trade default no_option
+input price "Rate or price today" number each trade default 1
+input strike "Rate or price in the option" number each trade default 1
+input expiry "Years until the option ends" years each trade default 1
+input index "On an index of many names" yes_or_no each trade default no
+input name_rating "Rating of the company in a credit derivative" one of
+  step1 "AAA to AA−",
+  step2 "A+ to A−",
+  step3 "BBB+ to BBB−",
+  step4 "BB+ to BB−",
+  step5 "B+ to B−",
+  step6 "CCC+ or lower"
+  each trade default step3
+input family "Kind of commodity" one of
+  electricity "Electricity",
+  other_energy "Oil, gas and other energy",
+  metals "Metals",
+  agriculture "Agriculture",
+  other_commodity "Other"
+  each trade default electricity

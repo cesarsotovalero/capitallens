@@ -1,0 +1,8 @@
+deal "A credit line for a company in Västerås"
+
+borrower = company
+sales = 900m
+drawn = 60m
+undrawn = 40m
+years = 5
+pd = 0.8%

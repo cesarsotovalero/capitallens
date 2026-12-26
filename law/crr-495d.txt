@@ -1,0 +1,8 @@
+Article 495d CRR: Transitional arrangements for unconditional cancellable commitments
+Text from: Regulation (EU) 2024/1623
+
+1. By way of derogation from Article 111(2), institutions shall calculate the exposure value of an off-balance-sheet item in the form of unconditionally cancellable commitment by multiplying the percentage provided for in that Article by the following factors:
+(a) 0 % during the period from 1 January 2025 to 31 December 2029;
+(b) 25 % during the period from 1 January 2030 to 31 December 2030;
+(c) 50 % during the period from 1 January 2031 to 31 December 2031;
+(d) 75 % during the period from 1 January 2032 to 31 December 2032.

@@ -1,0 +1,15 @@
+Article 115 CRR: Exposures to regional governments or local authorities
+Text from: Regulation (EU) 2024/1623
+
+-1. Exposures to regional governments or local authorities for which a credit assessment by a nominated ECAI is available shall be assigned a risk weight in accordance with Table 1 which corresponds to the credit assessment of the ECAI in accordance with Article 136.
+Table 1
+Credit quality step | 1 | 2 | 3 | 4 | 5 | 6 | Risk weight | 20 % | 50 % | 50 % | 100 % | 100 % | 150 %
+[…]
+1. Exposures to regional governments or local authorities for which a credit assessment by a nominated ECAI is not available shall be assigned a risk weight in accordance with the credit quality step to which exposures to the central government of the jurisdiction in which regional governments or local authorities are incorporated are assigned in accordance with Table 2.
+Table 2
+Credit quality step | 1 | 2 | 3 | 4 | 5 | 6 | Risk weight | 20 % | 50 % | 100 % | 100 % | 100 % | 150 %
+For exposures referred to in the first subparagraph, a risk weight of 100 % shall be assigned where the central government of the jurisdiction in which regional governments or local authorities are incorporated is unrated.
+[…]
+By way of derogation from paragraphs - 1 and 1, exposures to regional governments or local authorities shall be treated as exposures to the central government in whose jurisdiction they are established where there is no difference in risk between such exposures because of the specific revenue-raising powers of the former, and the existence of specific institutional arrangements the effect of which is to reduce their risk of default.
+[…]
+5. By way of derogation from paragraphs - 1 and 1, exposures to regional governments or local authorities of the Member States that are not referred to in paragraphs 2, 3 and 4 and are denominated and funded in the domestic currency of that regional government or local authority shall be assigned a risk weight of 20 %.

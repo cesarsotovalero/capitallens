@@ -1,0 +1,17 @@
+Article 154 CRR: Risk weighted exposure amounts for retail exposures
+Text from: Regulation (EU) No 575/2013, Regulation (EU) 2024/1623
+
+1. The risk-weighted exposure amounts for retail exposures shall be calculated according to the following formulae:
+where the risk weight RW is defined as follows:
+[…]
+(ii) if PD < 1, then:
+where:
+N = the cumulative distribution function for a standard normal random variable, i.e. N(x) equals the probability that a normal random variable with mean of 0 and variance of 1, is less than or equal to x;
+G = the inverse cumulative distribution function for a standard normal random variable, i.e. if x = G(z), x is the value such that N(x) = z;
+R = the coefficient of correlation, which is defined as:
+[…]
+3. For retail exposures that are not in default and are secured or partially secured by residential property, a coefficient of correlation R of 0,15 shall replace the figure produced by the coefficient of correlation formula in paragraph 1.
+The risk weight calculated for an exposure partially secured by residential property pursuant to paragraph 1, point (ii), taking into account a coefficient of correlation R as set out in the first subparagraph of this paragraph, shall be applied both to the secured and the unsecured part of that exposure.
+[…]
+4. For QRREs that are not in default, a coefficient of correlation R of 0,04 shall replace the figure produced by the coefficient of correlation formula in paragraph 1.
+Competent authorities shall review the relative volatility of loss rates across QRREs belonging to the same type of exposures, as well as across the aggregate QRRE exposure class, and shall share information on the typical characteristics of qualifying revolving retail loss rates with Member States and with EBA.

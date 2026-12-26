@@ -1,0 +1,8 @@
+deal "A loan to a housing association"
+
+borrower = housing_association
+sales = 6m
+drawn = 45m
+years = 10
+property = home
+property_value = 150m

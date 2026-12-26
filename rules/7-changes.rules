@@ -1,0 +1,41 @@
+# Changes that a banker could propose. A change is only tried when the rules read what it changes.
+
+move "The state guarantees half of the loan, for example through EKN"
+  when guarantor is nobody and borrower is company|project
+  set guarantor = state, guaranteed = 50%, guarantee_years = years
+move "A bank with an A rating guarantees half of the loan"
+  when guarantor is nobody and borrower is not person|bank|state|region
+  set guarantor = bank, guarantor_rating = step2, guaranteed = 50%, guarantee_years = years
+move "A parent company with an A rating guarantees the whole loan"
+  when guarantor is nobody and borrower is company|project
+  set guarantor = company, guarantor_rating = step2, guaranteed = 100%, guarantee_years = years
+move "The municipality guarantees the whole loan"
+  when guarantor is nobody and borrower is public_housing|housing_association
+  set guarantor = region, guaranteed = 100%, guarantee_years = years
+move "The guarantee lasts as long as the loan"
+  when guarantor is not nobody and guarantee_years < years
+  set guarantee_years = years
+move "The borrower pledges money, 10% of the loan"
+  when collateral is nothing
+  set collateral = cash, collateral_value = 10% * (drawn + undrawn)
+move "The borrower pledges invoices worth half of the loan"
+  when collateral is nothing and borrower is company
+  set collateral = receivables, collateral_value = 50% * (drawn + undrawn)
+move "A rating agency gives the borrower BBB"
+  when rating is none and borrower is company|public_housing|project
+  set rating = step3
+move "The loan lasts three years"
+  when years > 3 and borrower is not person|housing_association
+  set years = 3
+move "The bank can cancel the undrawn part at any time"
+  when undrawn > 0 and undrawn_kind is firm
+  set undrawn_kind = cancellable
+move "More property, so that the loan is 55% of its value"
+  when property is home|commercial and drawn + undrawn > 55% * property_value
+  set property_value = (drawn + undrawn) / 55%
+move "Enough homes are sold before the building starts"
+  when property is building_site and not presold
+  set presold = yes
+move "Daily exchange of money for changes in the value of derivatives"
+  when not margined and sum(1) > 0
+  set margined = yes

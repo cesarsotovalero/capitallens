@@ -1,0 +1,7 @@
+Article 501 CRR: Adjustment of risk-weighted non-defaulted SME exposures
+Text from: Regulation (EU) 2019/876, Regulation (EU) 2024/1623
+
+1. Institutions shall adjust the risk-weighted exposure amounts for non-defaulted exposures to an SME (RWEA), which are calculated in accordance with Chapter 2 or 3 of Title II of Part Three, as applicable, in accordance with the following formula: where: RWEA* = the RWEA adjusted by an SME supporting factor; and E* = the total amount owed to the institution, its subsidiaries, its parent undertakings and other subsidiaries of those parent undertakings, including any exposure in default, but excluding claims or contingent claims secured on residential property collateral, by the SME or the group of connected clients of the SME.
+[…]
+(a) the exposure to an SME shall be included either in the retail or in the corporates or secured by mortgages on immovable property exposure classes but excluding ADC exposures;
+(b) an SME shall have the meaning laid down in Article 5, point (9);

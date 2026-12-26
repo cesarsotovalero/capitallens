@@ -1,0 +1,22 @@
+deal "A loan with an interest rate swap and a currency forward"
+
+borrower = company
+sales = 7bn
+drawn = 400m
+years = 5
+pd = 0.3%
+
+trade # The company pays a fixed rate, the bank pays the floating rate.
+asset = interest
+underlying = SEK
+notional = 400m
+ends = 5
+position = down
+market_value = 6m
+
+trade # The company sells euro to the bank in half a year.
+asset = currency
+underlying = EURSEK
+notional = 110m
+ends = 0.5
+market_value = -1m

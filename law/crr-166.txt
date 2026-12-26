@@ -1,0 +1,9 @@
+Article 166 CRR: Exposure value under the IRB Approach
+Text from: Regulation (EU) 2024/1623
+
+8. The exposure value of off-balance-sheet items which are not contracts as listed in Annex II shall be calculated by using either IRB-CCF or SA-CCFs, in accordance with paragraphs 8a and 8b of this Article and Article 151(8).
+Where only the drawn balances of revolving facilities have been securitised, institutions shall ensure that they continue to hold the required amount of own funds against the undrawn balances associated with the securitisation.
+An institution that has not received permission to use IRB-CCF shall calculate the exposure value as the committed but undrawn amount multiplied by the SA-CCF concerned.
+An institution that uses IRB-CCF shall calculate the exposure value for undrawn commitments as the undrawn amount multiplied by IRB-CCF.
+[…]
+8a. For an exposure for which an institution has not received permission to use IRB-CCF, the applicable CCF shall be the SA-CCF as provided for in Chapter 2 for the same types of items as laid down in Article 111. The amount to which the SA-CCF is to be applied shall be the lower of the value of the committed but undrawn amount and the value that reflects any possible constraining of the availability of the facility, including the existence of an upper limit on the potential lending amount which is related to an obligor’s reported cash flow. Where a facility is constrained in that way, the institution shall have sufficient line monitoring and management procedures to support the existence of that constraining.
