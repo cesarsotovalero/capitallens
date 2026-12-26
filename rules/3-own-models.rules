@@ -1,0 +1,220 @@
+# The internal ratings based approach (IRB): the bank estimates the risk, the law has the formula.
+
+result retail "Counts as a loan to households" yes_or_no
+rule retail "Homes that people own through an association"
+  law "CRR 147(5)" quote "an exposure to associations or cooperatives of individuals that are regulated under national law and exist with the sole purpose of granting their members the use of a primary residence in the property securing the loan"
+  when borrower is housing_association and property is home
+  value yes
+rule retail "People, and small companies up to one million euro"
+  law "CRR 147(5)" quote "exposures to an SME, provided that the total amount owed to the institution and parent undertakings and its subsidiaries"
+  law "CRR 147(5)" quote "an exposure to a natural person"
+  value borrower is person or small and owed <= 1m * euro
+
+result method_used "Method that the law allows" one of
+  standard "The standard rules of the law",
+  foundation "Own estimates of default (foundation IRB)",
+  advanced "Own estimates of default and loss (advanced IRB)"
+rule method_used "The bank uses the standard rules"
+  note "Chosen."
+  when method is standard
+  value standard
+rule method_used "The state, regions and municipalities"
+  note "An assumption: like most Swedish banks, this one uses the standard rules for them."
+  when borrower is state|region
+  value standard
+rule method_used "Loans to households always need own estimates of the loss"
+  law "CRR 151(7)" quote "For retail exposures, institutions shall provide own estimates of LGD"
+  when retail
+  value advanced
+rule method_used "Banks and large companies: the law sets the loss"
+  law "CRR 151(8)" quote "institutions shall apply the LGD values set out in Article 161(1)"
+  law "CRR 142(1)" quote "consolidated annual sales of more than EUR 500 million"
+  when borrower is bank or sales > 500m * euro
+  value foundation
+rule method_used "As the bank chose"
+  law "CRR 151(8)" quote "unless they have been permitted to use their own estimates of LGD"
+  value method
+
+result default_chance "Chance of default that counts" percent
+rule default_chance "At least 0.05%, for households"
+  law "CRR 163(1)" quote "0,05 % for retail exposures which are not QRRE revolvers"
+  when retail
+  value max(pd, 0.05%)
+rule default_chance "At least 0.05%"
+  law "CRR 160(1)" quote "shall not be less than the following PD input floor value: 0,05 %"
+  value max(pd, 0.05%)
+
+result property_cover "Part of the loan that the property covers" percent
+rule property_cover "60% of the value of the property"
+  law "CRR 230(2)" quote "Residential property and commercial immovable property 20 % | 40 %"
+  when property is home|commercial
+  value min(1, (1 - 40%) * property_value / (drawn + undrawn))
+rule property_cover "No finished property"
+  note "Nothing is covered."
+  value 0%
+
+result pledge_cover "Part of the loan that other security covers" percent
+rule pledge_cover "What the property leaves open"
+  law "CRR 230(1)" quote "the current value of the funded credit protection received after the application of the volatility adjustment applicable to that type of funded credit protection"
+  value min(1 - property_cover, pledged_part)
+
+result unsecured_loss "Part lost without security" percent
+rule unsecured_loss "The bank's own estimate"
+  law "CRR 161(7)" quote "the LGDU in that formula shall be the institution’s own estimate of LGD"
+  when method_used is advanced
+  value lgd
+rule unsecured_loss "Paid after other debt"
+  law "CRR 161(1)" quote "subordinated exposures without eligible collateral: 75 %"
+  when subordinated
+  value 75%
+rule unsecured_loss "A bank"
+  law "CRR 161(1)" quote "to financial sector entities and to regional governments, local authorities and public sector entities: 45 %"
+  when borrower is bank
+  value 45%
+rule unsecured_loss "A company"
+  law "CRR 161(1)" quote "senior exposures without eligible funded credit protection to corporates which are not financial sector entities: 40 %"
+  value 40%
+
+result secured_loss "Part lost where something is pledged" percent
+rule secured_loss "By what is pledged"
+  law "CRR 230(2)" quote "Financial collateral | 0 %"
+  law "CRR 230(2)" quote "Receivables | 20 % | 40 %"
+  law "CRR 230(2)" quote "Other physical collateral | 25 % | 40 %"
+  value by collateral (receivables: 20%, machines: 25%, else 0%)
+
+result least_loss "Least part lost that the law accepts" percent
+rule least_loss "Homes of households"
+  law "CRR 164(4a)" quote "for retail exposures secured by residential property, the applicable LGD input floor shall be fixed at 5 %"
+  when retail and property is home
+  value 5%
+rule least_loss "Other loans to households: 30%, and less where something is pledged"
+  law "CRR 164(4)" quote "Other retail exposure | 30 %"
+  law "CRR 164(4a)" quote "is calculated in accordance with the formula set out in Article 161(6)"
+  when retail
+  value 30% * (1 - property_cover - pledge_cover) + 10% * property_cover
+    + (by collateral (receivables: 10%, machines: 15%, else 0%)) * pledge_cover
+rule least_loss "Companies: 25%, and less where something is pledged"
+  law "CRR 161(4)" quote "25 % | financial collateral | 0 % | receivables | 10 %"
+  law "CRR 161(6)" quote "is calculated as the weighted average of LGDU-floor for the part of the exposure without FCP and LGDS-floor for the fully secured part"
+  when method_used is advanced
+  value 25% * (1 - property_cover - pledge_cover) + 10% * property_cover
+    + (by collateral (receivables: 10%, machines: 15%, else 0%)) * pledge_cover
+rule least_loss "The law sets the loss"
+  law "CRR 161(1)" quote "Institutions shall use the following LGD values"
+  value 0%
+
+result loss "Part lost that counts" percent
+rule loss "The bank's own estimate, which has the property in it"
+  law "CRR 164(4)" quote "shall not be less than the LGD input floor values set out in Table 1"
+  law "CRR 161(4)" quote "shall not be less than the following LGD input floor values"
+  when method_used is advanced
+  value max(least_loss, unsecured_loss * (1 - pledge_cover) + secured_loss * pledge_cover)
+rule loss "The values of the law, less where something is pledged"
+  law "CRR 230(1)" quote "institutions shall use the effective LGD (LGD*) as the LGD for the purposes of Chapter 3 to recognise funded credit protection"
+  value unsecured_loss * (1 - property_cover - pledge_cover) + 20% * property_cover + secured_loss * pledge_cover
+
+result correlation "How much borrowers default together" percent
+rule correlation "Homes of households"
+  law "CRR 154(3)" quote "a coefficient of correlation R of 0,15 shall replace the figure"
+  when retail and property is home
+  value 0.15
+rule correlation "Other loans to households"
+  law "CRR 154(1)" quote "the coefficient of correlation, which is defined as"
+  note "The formula is a picture in the law: from 16% down to 3%, the more likely a default is, with a speed of 35."
+  when retail
+  value 3% * (1 - exp(-35 * default_chance)) / (1 - exp(-35))
+    + 16% * (1 - (1 - exp(-35 * default_chance)) / (1 - exp(-35)))
+rule correlation "Companies with sales below 50 million euro"
+  law "CRR 153(4)" quote "S is expressed as total annual sales in millions of Euros with EUR 5 million ≤ S ≤ EUR 50 million"
+  note "The formula is a picture in the law: from 24% down to 12%, and up to 4 points less for a small company: 4% · (1 − (S − 5) / 45)."
+  when borrower is not bank and sales < 50m * euro
+  value 12% * (1 - exp(-50 * default_chance)) / (1 - exp(-50))
+    + 24% * (1 - (1 - exp(-50 * default_chance)) / (1 - exp(-50)))
+    - 4% * (1 - (max(5, sales / euro / 1m) - 5) / 45)
+rule correlation "Companies and banks, and a quarter more for large banks"
+  law "CRR 153(1)" quote "denotes the coefficient of correlation"
+  law "CRR 153(2)" quote "shall be multiplied by 1,25 when calculating the risk weights of those exposures"
+  note "The formula is a picture in the law: from 24% down to 12%, the more likely a default is. Every bank is taken as large, with 70 billion euro or more."
+  value (12% * (1 - exp(-50 * default_chance)) / (1 - exp(-50))
+    + 24% * (1 - (1 - exp(-50 * default_chance)) / (1 - exp(-50))))
+    * (if borrower is bank then 1.25 else 1)
+
+result maturity "Years that count" years
+rule maturity "Always 2.5 years"
+  law "CRR 162(1)" quote "either be set at 2,5 years"
+  when method_used is foundation
+  value 2.5
+rule maturity "Between one and five years"
+  law "CRR 162(2)" quote "M shall be no greater than five years"
+  law "CRR 162(2)" quote "where M shall be at least one year"
+  value min(5, max(1, years))
+
+result maturity_factor "More for longer loans" number
+rule maturity_factor "Not for households"
+  law "CRR 154(1)" quote "The risk-weighted exposure amounts for retail exposures shall be calculated according to the following formulae"
+  when retail
+  value 1
+rule maturity_factor "The longer, the more"
+  law "CRR 153(1)" quote "the maturity adjustment factor, which is defined as"
+  note "The formula is a picture in the law, with b = (0.11852 − 0.05478 · ln(PD))²: (1 + (M − 2.5) · b) / (1 − 1.5 · b)."
+  value (1 + (maturity - 2.5) * (0.11852 - 0.05478 * ln(default_chance)) ^ 2)
+    / (1 - 1.5 * (0.11852 - 0.05478 * ln(default_chance)) ^ 2)
+
+result bad_year "Chance of default in the worst of 1,000 years" percent
+rule bad_year "The formula behind all own models"
+  law "CRR 153(1)" quote "the cumulative distribution function for a standard normal random variable"
+  law "CRR 154(1)" quote "if x = G(z), x is the value such that N(x) = z"
+  note "The formula is a picture in the law. It takes the year that is worse than 0.999 of all years."
+  value N((G(default_chance) + sqrt(correlation) * G(0.999)) / sqrt(1 - correlation))
+
+result own_weight "Weight with own models" percent
+rule own_weight "Capital for the loss above the normal year"
+  law "CRR 153(1)" quote "the risk weighted exposure amounts for exposures to corporates, institutions and central governments and central banks shall be calculated according to the following formulae"
+  law "CRR 92(1)" quote "a total capital ratio of 8 %"
+  note "12.5 is one divided by the 8% of capital."
+  value loss * (bad_year - default_chance) * maturity_factor * 12.5
+
+result own_loan "The loan with own models" money
+rule own_loan "The bank uses the standard rules"
+  note "It has no own models for this loan."
+  when method_used is standard
+  value standard_loan
+rule own_loan "The loan times its weight"
+  law "CRR 153(1)" quote "the risk weighted exposure amounts for exposures to corporates, institutions and central governments and central banks shall be calculated according to the following formulae"
+  law "CRR 501(1)" quote "calculated in accordance with Chapter 2 or 3"
+  when guarantor is nobody
+  value exposure * own_weight * small_company_factor
+rule own_loan "The guaranteed part gets the weight of the guarantor, when that is lower"
+  law "CRR 235a(1)" quote "max {0, E – GA} · r + GA · g"
+  law "CRR 501(1)" quote "calculated in accordance with Chapter 2 or 3"
+  law "CRR 193(1)" quote "shall produce a higher risk-weighted exposure amount"
+  note "Loans to the guarantor itself are taken as under the standard rules."
+  value exposure * ((1 - guaranteed_part) * own_weight * small_company_factor
+    + guaranteed_part * min(guarantor_weight, own_weight * small_company_factor))
+
+result own_derivatives "The derivatives with own models" money
+rule own_derivatives "No derivatives"
+  note "Nothing to add."
+  when derivative_exposure = 0
+  value 0
+rule own_derivatives "The bank uses the standard rules"
+  law "CRR 111(6)" quote "The exposure value of a derivative instrument listed in Annex II shall be determined in accordance with Chapter 6"
+  when method_used is standard
+  value derivative_exposure * borrower_weight * small_company_factor
+rule own_derivatives "Like a loan without security"
+  law "CRR 153(1)" quote "shall be calculated according to the following formulae"
+  law "CRR 161(1)" quote "corporates which are not financial sector entities: 40 %"
+  note "The bank's own estimate for the loan has its security in it, so it counts only when it is above 40%."
+  value derivative_exposure * small_company_factor
+    * (own_weight with (property = none, collateral = nothing, lgd = max(lgd, 40%)))
+
+result own_total "With the bank's own models" money
+rule own_total "The loan and the derivatives"
+  law "CRR 92(4)" quote "The un-floored total risk exposure amount shall be calculated as the sum of"
+  value own_loan + own_derivatives
+
+result expected_loss "Loss in a normal year" money
+rule expected_loss "Chance of default times the part lost"
+  law "CRR 158(5)" quote "expected loss (EL) = PD * LGD"
+  note "With the bank's estimates, before the limits of the law. The guaranteed part has none."
+  value pd * lgd * (1 - guaranteed_part) * exposure

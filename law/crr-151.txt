@@ -1,0 +1,10 @@
+Article 151 CRR: Treatment by exposure class
+Text from: Regulation (EU) 2024/1623
+
+7. For retail exposures, institutions shall provide own estimates of LGD, and IRB-CCF where applicable pursuant to Article 166(8) and (8b), in accordance with Article 143 and Section 6. Institutions shall use SA-CCFs where Article 166(8) and (8b) do not allow for the use of IRB-CCF.
+8. For the following exposures, institutions shall apply the LGD values set out in Article 161(1) and SA-CCFs in accordance with Article 166(8), (8a) and (8b):
+(a) exposures assigned to the exposure class referred to in Article 147(2), point (b);
+(b) exposures to financial sector entities other than those referred to in point (a) of this subparagraph;
+(c) exposures to large corporates not assigned to the exposure class referred to in Article 147(2), point (c)(ii).
+For exposures belonging to the exposure classes referred to in Article 147(2), point (a), point (aa)(i) or (ii) or point (c)(i), (ii) or (iii), except for the exposures referred to in the first subparagraph of this paragraph, institutions shall apply the LGD values set out in Article 161(1) and the SA-CCFs in accordance with Article 166(8), (8a) and (8b), unless they have been permitted to use their own estimates of LGD and IRB-CCF for those exposures in accordance with paragraph 9 of this Article.
+9. For the exposures referred to in paragraph 8, second subparagraph, of this Article, the competent authority shall permit institutions to use own estimates of LGD, and IRB-CCF where applicable pursuant to Article 166(8) and (8b), in accordance with Article 143 and Section 6.

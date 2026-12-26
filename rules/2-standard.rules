@@ -1,0 +1,329 @@
+# The standard rules: every bank can use them, and the output floor is measured with them.
+
+result owed "What the borrower owes, without loans on homes" money
+rule owed "Loans on homes count only above the value of the home"
+  law "CRR 123(1)" quote "excluding exposures secured by residential property, up to the property value"
+  when property is home
+  value max(0, drawn + undrawn - property_value)
+rule owed "Everything"
+  law "CRR 123(1)" quote "the total amount owed to the institution, its parent undertakings and its subsidiaries, by the obligor or group of connected clients"
+  value drawn + undrawn
+
+result small "Small or medium-sized company" yes_or_no
+rule small "Sales of at most 50 million euro"
+  law "CRR 5(9)" quote "has an annual turnover not exceeding EUR 50 000 000"
+  value borrower is company|housing_association and sales <= 50m * euro
+
+result conversion "Part of the promise that counts" percent
+rule conversion "The bank can cancel it at any time, until 2029"
+  law "CRR Annex I" quote "The undrawn amount of unconditionally cancellable commitments"
+  law "CRR 495d(1)" quote "0 % during the period from 1 January 2025 to 31 December 2029"
+  until 2029-12-31
+  when undrawn_kind is cancellable
+  value 0%
+rule conversion "The bank can cancel it at any time, in 2030"
+  law "CRR 495d(1)" quote "25 % during the period from 1 January 2030 to 31 December 2030"
+  law "CRR 111(2)" quote "10 % for items in bucket 5"
+  until 2030-12-31
+  when undrawn_kind is cancellable
+  value 10% * 25%
+rule conversion "The bank can cancel it at any time, in 2031"
+  law "CRR 495d(1)" quote "50 % during the period from 1 January 2031 to 31 December 2031"
+  law "CRR 111(2)" quote "10 % for items in bucket 5"
+  until 2031-12-31
+  when undrawn_kind is cancellable
+  value 10% * 50%
+rule conversion "The bank can cancel it at any time, in 2032"
+  law "CRR 495d(1)" quote "75 % during the period from 1 January 2032 to 31 December 2032"
+  law "CRR 111(2)" quote "10 % for items in bucket 5"
+  until 2032-12-31
+  when undrawn_kind is cancellable
+  value 10% * 75%
+rule conversion "The bank can cancel it at any time"
+  law "CRR 111(2)" quote "10 % for items in bucket 5"
+  law "CRR Annex I" quote "The undrawn amount of unconditionally cancellable commitments"
+  when undrawn_kind is cancellable
+  value 10%
+rule conversion "A letter of credit for goods"
+  law "CRR 111(2)" quote "20 % for items in bucket 4"
+  law "CRR Annex I" quote "short-term, self-liquidating trade letters of credit arising from the movement of goods"
+  when undrawn_kind is trade
+  value 20%
+rule conversion "A guarantee for work"
+  law "CRR 111(2)" quote "50 % for items in bucket 2"
+  law "CRR Annex I" quote "Performance bonds, bid bonds, warranties and standby letters of credit related to particular transactions"
+  when undrawn_kind is performance_guarantee
+  value 50%
+rule conversion "A guarantee for a debt"
+  law "CRR 111(2)" quote "100 % for items in bucket 1"
+  law "CRR Annex I" quote "general guarantees of indebtedness, including standby letters of credit serving as financial guarantees for loans and securities"
+  when undrawn_kind is credit_guarantee
+  value 100%
+rule conversion "A firm promise to lend"
+  law "CRR 111(2)" quote "40 % for items in bucket 3"
+  law "CRR Annex I" quote "The undrawn amount of commitments, regardless of the maturity of the underlying facility, unless they fall under another category"
+  value 40%
+
+result exposure "Exposure" money
+rule exposure "Everything is paid out"
+  law "CRR 111(1)" quote "The exposure value of an asset item shall be its accounting value"
+  when undrawn = 0
+  value drawn
+rule exposure "What is paid out, and a part of what is promised"
+  law "CRR 111(2)" quote "The exposure value of an off-balance-sheet item listed in Annex I shall be the following percentage of the item’s nominal value"
+  law "CRR 166(8a)" quote "the applicable CCF shall be the SA-CCF as provided for in Chapter 2"
+  value drawn + undrawn * conversion
+
+# The borrower
+
+result borrower_weight "Weight of the borrower, without property" percent
+rule borrower_weight "The Swedish state, in kronor"
+  law "CRR 114(4)" quote "denominated and funded in the domestic currency of that central government and central bank shall be assigned a risk weight of 0 %"
+  when borrower is state
+  value 0%
+rule borrower_weight "Swedish regions and municipalities count as the state"
+  law "CRR 115(2)" quote "shall be treated as exposures to the central government in whose jurisdiction they are established where there is no difference in risk between such exposures because of the specific revenue-raising powers of the former"
+  law "CRR 114(4)" quote "shall be assigned a risk weight of 0 %"
+  note "They can raise their own taxes. The EBA keeps the list of regions and municipalities for which this is true."
+  when borrower is region
+  value 0%
+rule borrower_weight "Paid after other debt"
+  law "CRR 128(2)" quote "Subordinated debt exposures shall be assigned a risk weight of 150 %"
+  when subordinated
+  value 150%
+rule borrower_weight "A bank with a rating, for at most three months"
+  law "CRR 120(2)" quote "Credit quality step | 1 | 2 | 3 | 4 | 5 | 6 | Risk weight | 20 % | 20 % | 20 % | 50 % | 50 % | 150 %"
+  note "Three months are 0.25 years."
+  when borrower is bank and rating is not none and years <= 0.25
+  value by rating (step1: 20%, step2: 20%, step3: 20%, step4: 50%, step5: 50%, step6: 150%)
+rule borrower_weight "A bank with a rating"
+  law "CRR 120(1)" quote "Credit quality step | 1 | 2 | 3 | 4 | 5 | 6 | Risk weight | 20 % | 30 % | 50 % | 100 % | 100 % | 150 %"
+  when borrower is bank and rating is not none
+  value by rating (step1: 20%, step2: 30%, step3: 50%, step4: 100%, step5: 100%, step6: 150%)
+rule borrower_weight "A bank without a rating, for at most three months"
+  law "CRR 121(3)" quote "Risk weight for short-term exposures | 20 % | 50 % | 150 %"
+  note "Three months are 0.25 years."
+  when borrower is bank and years <= 0.25
+  value by bank_grade (strong: 20%, a: 20%, b: 50%, c: 150%)
+rule borrower_weight "A strong bank without a rating"
+  law "CRR 121(3)" quote "exposures assigned to Grade A which are not short term shall be assigned a risk weight of 30 % where all of the following conditions are met"
+  when borrower is bank and bank_grade is strong
+  value 30%
+rule borrower_weight "A bank without a rating"
+  law "CRR 121(3)" quote "Risk weight | 40 % | 75 % | 150 %"
+  when borrower is bank
+  value by bank_grade (a: 40%, b: 75%, c: 150%)
+rule borrower_weight "A company with a rating"
+  law "CRR 122(1)" quote "Credit quality step | 1 | 2 | 3 | 4 | 5 | 6 | Risk weight | 20 % | 50 % | 75 % | 100 % | 150 % | 150 %"
+  when borrower is not person and rating is not none
+  value by rating (step1: 20%, step2: 50%, step3: 75%, step4: 100%, step5: 150%, step6: 150%)
+rule borrower_weight "A project that is not running yet"
+  law "CRR 122a(3)" quote "130 % where the project to which the exposure is related is in the pre-operational phase"
+  when borrower is project and project_phase is building
+  value 130%
+rule borrower_weight "A project that runs, with well protected lenders"
+  law "CRR 122a(3)" quote "80 % where the project to which the exposure is related is in the operational phase and the exposure meets all of the following criteria"
+  when borrower is project and project_phase is safe
+  value 80%
+rule borrower_weight "A project that runs"
+  law "CRR 122a(3)" quote "100 % where the project to which the exposure is related is in the operational phase"
+  when borrower is project
+  value 100%
+rule borrower_weight "A person, up to one million euro"
+  law "CRR 123(3)" quote "Retail exposures as referred to in paragraph 1 shall be assigned a risk weight of 75 %"
+  law "CRR 123(1)" quote "exceed EUR 1 million"
+  when borrower is person and owed <= 1m * euro
+  value 75%
+rule borrower_weight "A person, above one million euro"
+  law "CRR 123(4)" quote "Where any of the criteria referred to in paragraph 1 are not met for an exposure to one or more natural persons, the exposure shall be considered a retail exposure and shall be assigned a risk weight of 100 %"
+  when borrower is person
+  value 100%
+rule borrower_weight "A small company, up to one million euro"
+  law "CRR 123(3)" quote "Retail exposures as referred to in paragraph 1 shall be assigned a risk weight of 75 %"
+  law "CRR 123(1)" quote "the exposure is to one or more natural persons or to an SME"
+  when small and owed <= 1m * euro
+  value 75%
+rule borrower_weight "A good company without a rating, until 2032"
+  law "CRR 465(3)" quote "may, until 31 December 2032, assign a risk weight of 65 % to exposures to corporates for which no credit assessment by a nominated ECAI is available and provided that those institutions’ estimates of the PD of those obligors […] are no greater than 0,5 %"
+  note "Only for the output floor of banks with own models."
+  until 2032-12-31
+  when method is not standard and pd <= 0.5%
+  value 65%
+rule borrower_weight "A company without a rating"
+  law "CRR 122(2)" quote "Exposures for which such a credit assessment is not available shall be assigned a risk weight of 100 %"
+  value 100%
+
+# Property
+
+result loan_to_value "Loan compared with the value of the property" percent
+rule loan_to_value "With what is promised"
+  law "CRR 124(6)" quote "the exposure-to-value (“ETV”) ratio shall be calculated by dividing the gross exposure amount by the property value"
+  value (drawn + undrawn) / property_value
+
+result safe_part "Part of the loan up to 55% of the value" percent
+rule safe_part "Up to 55% of the value of the property"
+  law "CRR 125(1)" quote "the part of the exposure up to 55 % of the property value"
+  law "CRR 126(1)" quote "the part of the exposure up to 55 % of the property value"
+  value min(1, 55% * property_value / exposure)
+
+result property_weight "Weight with the property" percent
+rule property_weight "Homes are built, and enough of them are sold"
+  law "CRR 126a(2)" quote "ADC exposures to residential property may be assigned a risk weight of 100 %, provided that"
+  when property is building_site and presold
+  value 100%
+rule property_weight "Something is built"
+  law "CRR 126a(1)" quote "An ADC exposure shall be assigned a risk weight of 150 %"
+  when property is building_site
+  value 150%
+rule property_weight "Homes to let, by how much of the value is lent"
+  law "CRR 125(2)" quote "ETV ≤ 50 % | 50 % < ETV ≤ 60 % | 60 % < ETV ≤ 80 % | 80 % < ETV ≤ 90 % | 90 % < ETV ≤ 100 % | ETV > 100 % | Risk weight | 30 % | 35 % | 45 % | 60 % | 75 % | 105 %"
+  when property is home and rent_pays and borrower is not person|housing_association|public_housing
+  value by loan_to_value (to 50%: 30%, to 60%: 35%, to 80%: 45%, to 90%: 60%, to 100%: 75%, else 105%)
+rule property_weight "Homes that people own through an association"
+  law "CRR 124(2)" quote "the exposure is to associations or cooperatives of natural persons that are regulated by national law and exist with the sole purpose of granting their members the use of a primary residence in the property securing the loan"
+  law "CRR 125(1)" quote "the part of the exposure up to 55 % of the property value shall be assigned a risk weight of 20 %"
+  when property is home and borrower is housing_association
+  value safe_part * 20% + (1 - safe_part) * borrower_weight
+rule property_weight "Homes of a public housing company"
+  law "CRR 124(2)" quote "the exposure is to public housing companies or not-for-profit associations that are regulated by law and exist to serve social purposes and to offer tenants long-term housing"
+  law "CRR 125(1)" quote "the part of the exposure up to 55 % of the property value shall be assigned a risk weight of 20 %"
+  when property is home and borrower is public_housing
+  value safe_part * 20% + (1 - safe_part) * borrower_weight
+rule property_weight "A home: 20% for the safe part, the borrower for the rest"
+  law "CRR 125(1)" quote "the part of the exposure up to 55 % of the property value shall be assigned a risk weight of 20 %"
+  law "CRR 125(1)" quote "The remaining part of the exposure referred to in the first subparagraph, if any, shall be risk weighted as an exposure to the counterparty that is not secured by residential property"
+  when property is home
+  value safe_part * 20% + (1 - safe_part) * borrower_weight
+rule property_weight "Commercial property to let, by how much of the value is lent"
+  law "CRR 126(2)" quote "ETV ≤ 60 % | 60 % < ETV ≤ 80 % | ETV > 80 % | Risk weight | 70 % | 90 % | 110 %"
+  when property is commercial and rent_pays
+  value by loan_to_value (to 60%: 70%, to 80%: 90%, else 110%)
+rule property_weight "Commercial property for own use: 60% for the safe part, the borrower for the rest"
+  law "CRR 126(1)" quote "the part of the exposure up to 55 % of the property value shall be assigned a risk weight of 60 %"
+  when property is commercial
+  value safe_part * 60% + (1 - safe_part) * borrower_weight
+rule property_weight "No property"
+  law "CRR 113(1)" quote "The application of risk weights shall be based on the exposure class to which the exposure is assigned"
+  value borrower_weight
+
+result standard_weight "Standard weight" percent
+rule standard_weight "A person who earns in another currency"
+  law "CRR 123a(1)" quote "shall be multiplied by a factor of 1,5, whereby the resulting risk weight shall not be higher than 150 %"
+  when borrower is person and foreign_currency
+  value min(150%, 1.5 * property_weight)
+rule standard_weight "The weight above"
+  law "CRR 113(1)" quote "risk weights shall be applied to all exposures"
+  value property_weight
+
+# Security
+
+result haircut "Cut in the value of what is pledged" percent
+rule haircut "For twenty days in which prices can fall"
+  law "CRR 224(1)" quote "1 < m ≤ 3 | 2,828 | 2 | 1,414"
+  law "CRR 224(1)" quote "Main index equities, main index convertible bonds 28,284 | 20 | 14,142"
+  law "CRR 224(1)" quote "Cash | 0 | 0 | 0"
+  note "Twenty business days for loans, with prices looked up every day. Bonds of up to one year get less than this."
+  when collateral is cash|government_bonds|shares
+  value by collateral (cash: 0%, government_bonds: 2.828%, shares: 28.284%) + if collateral_currency then 11.314% else 0%
+rule haircut "Invoices, machines and stock"
+  law "CRR 230(2)" quote "Receivables | 20 % | 40 %"
+  law "CRR 230(2)" quote "Other physical collateral | 25 % | 40 %"
+  law "CRR 224(1)" quote "11,314 | 8 | 5,657"
+  when collateral is receivables|machines
+  value 40% + if collateral_currency then 11.314% else 0%
+rule haircut "Nothing is pledged"
+  note "Nothing to cut."
+  value 0%
+
+result pledged_part "Part covered by what is pledged" percent
+rule pledged_part "Value after the cut, compared with the whole loan"
+  law "CRR 223(5)" quote "taking into account both volatility and the risk-mitigating effects of collateral"
+  law "CRR 223(4)" quote "the exposure value of an off-balance sheet item listed in Annex I shall be 100 % of that item's value"
+  when collateral is not nothing
+  value min(1, max(0, collateral_value * (1 - haircut)) / (drawn + undrawn))
+rule pledged_part "Nothing is pledged"
+  note "Nothing is covered."
+  value 0%
+
+result guarantor_weight "Weight of the guarantor" percent
+rule guarantor_weight "The Swedish state, in kronor"
+  law "CRR 235(3)" quote "Institutions may extend the preferential treatment set out in Article 114(4) and (7), to exposures or parts of exposures guaranteed by the central government"
+  law "CRR 114(4)" quote "shall be assigned a risk weight of 0 %"
+  when guarantor is state
+  value 0%
+rule guarantor_weight "A Swedish region or municipality counts as the state"
+  law "CRR 201(1)" quote "regional governments or local authorities"
+  law "CRR 115(2)" quote "shall be treated as exposures to the central government in whose jurisdiction they are established"
+  when guarantor is region
+  value 0%
+rule guarantor_weight "A bank with a rating"
+  law "CRR 120(1)" quote "Credit quality step | 1 | 2 | 3 | 4 | 5 | 6 | Risk weight | 20 % | 30 % | 50 % | 100 % | 100 % | 150 %"
+  when guarantor is bank and guarantor_rating is not none
+  value by guarantor_rating (step1: 20%, step2: 30%, step3: 50%, step4: 100%, step5: 100%, step6: 150%)
+rule guarantor_weight "A bank without a rating"
+  law "CRR 121(3)" quote "Risk weight | 40 % | 75 % | 150 %"
+  note "Taken as grade A: the bank meets all requirements and buffers."
+  when guarantor is bank
+  value 40%
+rule guarantor_weight "A company with a rating"
+  law "CRR 201(1)" quote "that have a credit assessment by a nominated ECAI, including parent undertakings"
+  law "CRR 122(1)" quote "Credit quality step | 1 | 2 | 3 | 4 | 5 | 6 | Risk weight | 20 % | 50 % | 75 % | 100 % | 150 % | 150 %"
+  when guarantor is company and guarantor_rating is not none
+  value by guarantor_rating (step1: 20%, step2: 50%, step3: 75%, step4: 100%, step5: 150%, step6: 150%)
+rule guarantor_weight "A company without a rating"
+  law "CRR 122(2)" quote "shall be assigned a risk weight of 100 %"
+  note "Its guarantee does not lower anything here."
+  value 100%
+
+result guaranteed_part "Part covered by the guarantee" percent
+rule guaranteed_part "No guarantee"
+  note "Nothing is covered."
+  when guarantor is nobody
+  value 0%
+rule guaranteed_part "The guarantee is too short to count"
+  law "CRR 237(2)" quote "the original maturity of the protection is less than 1 year"
+  when guarantee_years < 1 and guarantee_years < years
+  value 0%
+rule guaranteed_part "Cut for another currency, and when it ends before the loan"
+  law "CRR 233(3)" quote "institutions shall reduce the value of the credit protection by the application of a volatility adjustment"
+  law "CRR 224(1)" quote "11,314 | 8 | 5,657"
+  law "CRR 239(3)" quote "institutions shall reflect the maturity of the credit protection and of the exposure in the adjusted value of the credit protection"
+  note "The formula for the years is a picture in the law: (t − 0.25) / (T − 0.25), with at most 5 years."
+  value min(1 - pledged_part, guaranteed * (if guarantee_currency then 1 - 8% else 1)
+    * (if guarantee_years < years then (min(guarantee_years, 5) - 0.25) / (min(years, 5) - 0.25) else 1))
+
+result small_company_factor "Discount for small companies" percent
+rule small_company_factor "No discount for building sites"
+  law "CRR 501(2)" quote "secured by mortgages on immovable property exposure classes but excluding ADC exposures"
+  when property is building_site
+  value 100%
+rule small_company_factor "Sales of at most 50 million euro"
+  law "CRR 501(1)" quote "Institutions shall adjust the risk-weighted exposure amounts for non-defaulted exposures to an SME (RWEA)"
+  note "The formula: a factor of 0.7619 for the first 2.5 million euro that the company owes, and of 0.85 for the rest."
+  when small
+  value if owed > 0 then (min(owed, 2.5m * euro) * 0.7619 + max(0, owed - 2.5m * euro) * 0.85) / owed else 0.7619
+rule small_company_factor "Not a small company"
+  law "CRR 501(2)" quote "an SME shall have the meaning laid down in Article 5, point (9)"
+  value 100%
+
+result standard_loan "The loan under the standard rules" money
+rule standard_loan "Invoices, machines and stock do not count under the standard rules"
+  law "CRR 230(1)" quote "Under the IRB Approach"
+  when collateral is receivables|machines
+  value standard_loan with (collateral = nothing)
+rule standard_loan "The loan, without what is pledged, times its weight"
+  law "CRR 113(1)" quote "To calculate risk-weighted exposure amounts, risk weights shall be applied to all exposures"
+  law "CRR 228" quote "institutions shall use E* as calculated under Article 223(5) as the exposure value"
+  when guarantor is nobody
+  value exposure * (1 - pledged_part) * standard_weight * small_company_factor
+rule standard_loan "The guaranteed part gets the weight of the guarantor, when that is lower"
+  law "CRR 235(1)" quote "max {0, E – GA} · r + GA · g"
+  law "CRR 228" quote "institutions shall use E* as calculated under Article 223(5) as the exposure value"
+  law "CRR 193(1)" quote "shall produce a higher risk-weighted exposure amount"
+  value exposure * ((1 - pledged_part - guaranteed_part) * standard_weight * small_company_factor
+    + guaranteed_part * min(guarantor_weight, standard_weight * small_company_factor))
+
+result standard_total "Under the standard rules" money
+rule standard_total "The loan and the derivatives"
+  law "CRR 92(5)" quote "The standardised total risk exposure amount shall be calculated as the sum of"
+  value standard_loan + derivative_exposure * borrower_weight * small_company_factor

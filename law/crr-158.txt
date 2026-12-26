@@ -1,0 +1,7 @@
+Article 158 CRR: Treatment by exposure type
+Text from: Regulation (EU) 2024/1623
+
+5. The expected loss (EL) and expected loss amounts for exposures to corporates, institutions, central governments and central banks, regional governments, local authorities and public sector entities and retail exposures shall be calculated in accordance with the following formulae:
+expected loss (EL) = PD * LGD
+expected loss amount = EL [multiplied by] exposure value.
+For defaulted exposures (PD = 100 %) where institutions use own estimates of LGD, EL shall be ELBE, the institution’s best estimate of expected loss for the defaulted exposure in accordance with Article 181(1), point (h).

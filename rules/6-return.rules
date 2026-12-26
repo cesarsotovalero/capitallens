@@ -1,0 +1,26 @@
+# What the deal earns on its capital. These rules are of CapitalLens, not of the law.
+
+result income "Income in a year" money
+rule income "Margin and fees"
+  note "The fee at the start is spread over the years of the loan."
+  value margin * drawn + commitment_fee * undrawn + arrangement_fee * (drawn + undrawn) / max(1, years)
+
+result profit "Profit in a year, after tax" money
+rule profit "Income without cost, normal losses and tax"
+  note "Without the return on the capital itself, and without the Swedish tax on large banks."
+  value (income - running_cost * drawn - expected_loss) * (1 - tax)
+
+result return_on_capital "Return on capital" percent
+rule return_on_capital "Profit divided by capital"
+  note "The way banks compare deals: the return that the deal gives on the core capital that it takes."
+  value profit / capital
+
+result margin_needed "Margin that gives the wanted return" percent
+rule margin_needed "The margin at which profit pays for the capital"
+  note "All else stays the same."
+  value margin + (target_return * capital - profit) / (1 - tax) / drawn
+
+result capital_cost "What the capital costs in a year" money
+rule capital_cost "The profit before tax that owners want for it"
+  note "Capital times the wanted return, before tax."
+  value capital * target_return / (1 - tax)

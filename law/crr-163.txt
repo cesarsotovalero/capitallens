@@ -1,0 +1,6 @@
+Article 163 CRR: Probability of default (PD) of retail exposures
+Text from: Regulation (EU) 2024/1623
+
+1. For the sole purpose of calculating risk-weighted exposure amounts and the expected loss amounts of those exposures, and in particular for the purposes of Articles 154 and 157, and Article 158(1), (5) and (10), the PD for each exposure that is used as an input of the risk-weighted exposure amounts and expected loss formulae shall be the higher of the one-year PD associated with the internal borrower grade or pool to which the retail exposure is assigned and the following PD input floor values:
+(a) 0,1 % for QRRE revolvers;
+(b) 0,05 % for retail exposures which are not QRRE revolvers.

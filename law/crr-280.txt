@@ -1,0 +1,4 @@
+Article 280 CRR: Hedging set supervisory factor coefficient
+Text from: Regulation (EU) 2019/876
+
+For the purpose of calculating the add-on of a hedging set as referred to in Articles 280a to 280f, the hedging set supervisory factor coefficient ‘є’ shall be the following: є = 1 for the hedging sets established in accordance with Article 277a(1) 5 for the hedging sets established in accordance with point (a) of Article 277a(2) 0,5 for the hedging sets established in accordance with point (b) of Article 277a(2)

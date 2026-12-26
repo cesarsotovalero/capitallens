@@ -1,0 +1,6 @@
+Article 160 CRR: Probability of default (PD)
+Text from: Regulation (EU) 2024/1623
+
+1. For exposures assigned to the exposure classes referred to in Article 147(2), point (b), or point (c)(i), (ii) or (iii), for the sole purpose of calculating risk-weighted exposure amounts and the expected loss amounts of those exposures, in particular for the purposes of Articles 153 and 157, and Article 158(1), (5) and (10), the PD value that is used for each exposure as an input of the risk-weighted exposure amounts and expected loss formulae shall not be less than the following PD input floor value: 0,05 %.
+[…]
+1a. For exposures assigned to the exposure classes referred to in Article 147(2), point (aa)(i) or (ii), for the sole purpose of calculating risk-weighted exposure amounts and the expected loss amounts of those exposures, the PD value that is used for each exposure as an input of the risk-weighted exposure amounts and expected loss formulae shall not be less than the following PD input floor value: 0,03 %.

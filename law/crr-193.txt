@@ -1,0 +1,4 @@
+Article 193 CRR: Principles for recognising the effect of credit risk mitigation techniques
+Text from: Regulation (EU) No 575/2013
+
+1. No exposure in respect of which an institution obtains credit risk mitigation shall produce a higher risk-weighted exposure amount or expected loss amount than an otherwise identical exposure in respect of which an institution has no credit risk mitigation.

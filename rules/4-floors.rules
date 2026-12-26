@@ -1,0 +1,170 @@
+# The Swedish floors and the output floor of the EU.
+
+result swedish_weight "Swedish floor" percent
+rule swedish_weight "Only for banks with own models"
+  law "FI 2025" quote "exposures in Sweden collateralised by commercial and residential immovable properties"
+  when method_used is standard
+  value 0%
+rule swedish_weight "Homes of households, until the end of 2027"
+  law "FI 2025" quote "25 procent för svenska bolån"
+  law "FI 2025" quote "Exposures in Sweden secured by immovable property within the exposure class 'retail exposures'"
+  note "Housing associations are households in the EU rules, and Finansinspektionen leaves them out of the floor for commercial property. So they are taken as part of this one, which its decision does not say in words."
+  until 2027-12-30
+  when retail and property is home|commercial
+  value 25%
+rule swedish_weight "Commercial property to let, until September 2027"
+  law "FI 2025" quote "35 procent för svenska kommersiella fastigheter"
+  law "FI 2025" quote "fastigheter där mer än 50 procent av fastigheten används för egen verksamhet (inte uthyrning)"
+  until 2027-09-29
+  when property is commercial and rent_pays and borrower is not bank
+  value 35%
+rule swedish_weight "Homes that a company lets, until September 2027"
+  law "FI 2025" quote "25 procent för svenska kommersiella bostadsfastigheter"
+  until 2027-09-29
+  when property is home and rent_pays and borrower is company|public_housing|project
+  value 25%
+rule swedish_weight "The floors are extended"
+  note "An assumption. Finansinspektionen extended both floors in 2025 by two years. It has not decided about the time after 2027."
+  from 2028-01-01
+  when floors_go_on
+  value swedish_weight with (year = 2027)
+rule swedish_weight "No floor"
+  law "FI 2025" quote "25 procent för svenska bolån, 35 procent för svenska kommersiella fastigheter och 25 procent för svenska kommersiella bostadsfastigheter"
+  value 0%
+
+result swedish_loan "The loan with the Swedish floor" money
+rule swedish_loan "The floor is on the average of all such loans of the bank"
+  law "FI 2025" quote "25 procent för svenska bolån, 35 procent för svenska kommersiella fastigheter och 25 procent för svenska kommersiella bostadsfastigheter"
+  note "Finansinspektionen adds the difference between the floor and the average of the bank's own models. The averages are far below the floors, so one more loan costs the floor, whatever its own weight is. An assumption: a guarantee does not lower the floor."
+  when swedish_weight > 0
+  value exposure * swedish_weight * small_company_factor
+rule swedish_loan "No Swedish floor for this loan"
+  note "The own models count."
+  value own_loan
+
+result swedish_total "With the Swedish floor" money
+rule swedish_total "The loan and the derivatives"
+  law "CRR 92(4)" quote "The un-floored total risk exposure amount shall be calculated as the sum of"
+  value swedish_loan + own_derivatives
+
+result floor_share "Output floor of the EU" percent
+rule floor_share "In 2025"
+  law "CRR 465(1)" quote "50 % during the period from 1 January 2025 to 31 December 2025"
+  until 2025-12-31
+  value 50%
+rule floor_share "In 2026"
+  law "CRR 465(1)" quote "55 % during the period from 1 January 2026 to 31 December 2026"
+  until 2026-12-31
+  value 55%
+rule floor_share "In 2027"
+  law "CRR 465(1)" quote "60 % during the period from 1 January 2027 to 31 December 2027"
+  until 2027-12-31
+  value 60%
+rule floor_share "In 2028"
+  law "CRR 465(1)" quote "65 % during the period from 1 January 2028 to 31 December 2028"
+  until 2028-12-31
+  value 65%
+rule floor_share "In 2029"
+  law "CRR 465(1)" quote "70 % during the period from 1 January 2029 to 31 December 2029"
+  until 2029-12-31
+  value 70%
+rule floor_share "From 2030"
+  law "CRR 92(3)" quote "x = 72,5 %"
+  value 72.5%
+
+result floor_total "The output floor on the deal alone" money
+rule floor_total "A part of the standard rules"
+  law "CRR 92(3)" quote "TREA = max{U-TREA; x ∙ S-TREA}"
+  note "The floor counts for the whole bank, not for one deal. This is what the deal would cost in a bank that is at the floor."
+  value floor_share * standard_total
+
+# The whole bank
+
+result floors_in_force "The Swedish floors are in force" yes_or_no
+rule floors_in_force "Decided until 2027"
+  law "FI 2025" quote "från den 31 december 2025 till och med den 30 december 2027 för svenska bolån"
+  until 2027-12-30
+  value yes
+rule floors_in_force "After that, as assumed"
+  note "Finansinspektionen has not decided about the time after 2027."
+  value floors_go_on
+
+result bank_unfloored "The bank before the output floor" money
+rule bank_unfloored "Own models and the Swedish floors"
+  law "CRR 92(4)" quote "The un-floored total risk exposure amount shall be calculated as the sum of"
+  value bank_own + if floors_in_force then bank_floors else 0
+
+result bank_before "The bank without the deal" money
+rule bank_before "Until 2029, the floor adds at most a quarter"
+  law "CRR 465(2)" quote "institutions may, until 31 December 2029, apply the following formula where calculating TREA"
+  law "CRR 92(3)" quote "TREA = max{U-TREA; x ∙ S-TREA}"
+  note "The formula is a picture in the law: at most 125% of the amount before the floor."
+  until 2029-12-31
+  value min(max(bank_unfloored, floor_share * bank_standard), 125% * bank_unfloored)
+rule bank_before "The larger of own models and a part of the standard rules"
+  law "CRR 92(3)" quote "TREA = max{U-TREA; x ∙ S-TREA}"
+  value max(bank_unfloored, floor_share * bank_standard)
+
+result bank_after "The bank with the deal" money
+rule bank_after "Until 2029, the floor adds at most a quarter"
+  law "CRR 465(2)" quote "institutions may, until 31 December 2029, apply the following formula where calculating TREA"
+  law "CRR 92(3)" quote "TREA = max{U-TREA; x ∙ S-TREA}"
+  note "The formula is a picture in the law: at most 125% of the amount before the floor."
+  until 2029-12-31
+  value min(max(bank_unfloored + swedish_total, floor_share * (bank_standard + standard_total)),
+    125% * (bank_unfloored + swedish_total))
+rule bank_after "The larger of own models and a part of the standard rules"
+  law "CRR 92(3)" quote "TREA = max{U-TREA; x ∙ S-TREA}"
+  value max(bank_unfloored + swedish_total, floor_share * (bank_standard + standard_total))
+
+result decides "What decides" one of
+  standard "The standard rules",
+  own "The bank's own models",
+  sweden "The Swedish floor",
+  output "The output floor of the EU",
+  limit "The output floor of the EU, up to its limit"
+rule decides "The bank uses the standard rules"
+  note "No floor matters."
+  when method is standard
+  value standard
+rule decides "The output floor would add more than a quarter to the whole bank"
+  law "CRR 465(2)" quote "institutions may, until 31 December 2029, apply the following formula where calculating TREA"
+  note "The formula is a picture in the law: at most 125% of the amount before the floor. So each krona before the floor counts 1.25 times."
+  until 2029-12-31
+  when floor_share * (bank_standard + standard_total) > 125% * (bank_unfloored + swedish_total)
+  value limit
+rule decides "The whole bank is at the output floor"
+  law "CRR 92(3)" quote "TREA = max{U-TREA; x ∙ S-TREA}"
+  when floor_share * (bank_standard + standard_total) > bank_unfloored + swedish_total
+  value output
+rule decides "A Swedish floor"
+  law "FI 2025" quote "25 procent för svenska bolån, 35 procent för svenska kommersiella fastigheter och 25 procent för svenska kommersiella bostadsfastigheter"
+  when swedish_weight > 0
+  value sweden
+rule decides "The standard rules, for this borrower"
+  note "The bank has no own models for it."
+  when method_used is standard
+  value standard
+rule decides "The bank's own models"
+  law "CRR 153(1)" quote "shall be calculated according to the following formulae"
+  value own
+
+result deal_rwa "Risk-weighted assets of the deal" money
+rule deal_rwa "The bank uses the standard rules"
+  law "CRR 113(1)" quote "To calculate risk-weighted exposure amounts, risk weights shall be applied to all exposures"
+  when method is standard
+  value standard_total
+rule deal_rwa "What the deal adds to the whole bank"
+  law "CRR 92(3)" quote "Institutions shall calculate the total risk exposure amount as follows"
+  note "The bank with the deal, minus the bank without it."
+  value bank_after - bank_before
+
+result deal_weight "Weight of the deal" percent
+rule deal_weight "Compared with all that is lent"
+  note "Risk-weighted assets of the deal, divided by the loan with what counts of the promise, and the derivatives."
+  value deal_rwa / (exposure + derivative_exposure)
+
+result capital "Capital that the deal takes" money
+rule capital "The part that the bank must hold"
+  law "CRR 92(2)" quote "Common Equity Tier 1 capital of the institution expressed as a percentage of the total risk exposure amount"
+  value deal_rwa * requirement

@@ -1,0 +1,22 @@
+Article 153 CRR: Risk weighted exposure amounts for exposures to corporates, institutions and central governments and central banks
+Text from: Regulation (EU) No 575/2013, Regulation (EU) 2024/1623
+
+1. Subject to the application of the specific treatments laid down in paragraphs 2, 3 and 4, the risk weighted exposure amounts for exposures to corporates, institutions and central governments and central banks shall be calculated according to the following formulae:
+where the risk weight RW is defined as
+(i) if PD = 0, RW shall be 0;
+(ii) if PD = 1, i.e., for defaulted exposures:
+— where institutions apply the LGD values set out in Article 161(1), RW shall be 0;
+— where institutions use own estimates of LGDs, RW shall be
+where the expected loss best estimate (hereinafter referred to as ‧ELBE
+‧) shall be the institution's best estimate of expected loss for the defaulted exposure in accordance with Article 181(1)(h);
+(iii) if 0 < PD < 1
+where:
+N(x) = the cumulative distribution function for a standard normal random variable (i.e. the probability that a normal random variable with mean zero and variance of one is less than or equal to x);
+G(Z) = denotes the inverse cumulative distribution function for a standard normal random variable (i.e. the value x such that N(x) = z)
+R = denotes the coefficient of correlation, is defined as
+b = the maturity adjustment factor, which is defined as
+[…]
+2. For exposures to large regulated financial sector entities and to unregulated financial sector entities, the coefficient of correlation R referred to in paragraph 1, point (iii), or paragraph 4, as applicable, shall be multiplied by 1,25 when calculating the risk weights of those exposures.
+[…]
+4. For exposures to companies where the total annual sales for the consolidated group of which the firm is a part is less than EUR 50 million, institutions may use the following correlation formula in paragraph 1 (iii) for the calculation of risk weights for corporate exposures. In this formula S is expressed as total annual sales in millions of Euros with EUR 5 million ≤ S ≤ EUR 50 million. Reported sales of less than EUR 5 million shall be treated as if they were equivalent to EUR 5 million. For purchased receivables the total annual sales shall be the weighted average by individual exposures of the pool.
+Institutions shall substitute total assets of the consolidated group for total annual sales when total annual sales are not a meaningful indicator of firm size and total assets are a more meaningful indicator than total annual sales.

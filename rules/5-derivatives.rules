@@ -1,0 +1,214 @@
+# The standardised approach for counterparty credit risk (SA-CCR): what a customer could owe the bank
+# for derivatives when it defaults. All derivatives are in one netting agreement.
+
+result position_delta "Direction and size of the reaction" number each trade
+rule position_delta "Not an option"
+  law "CRR 279a(1)" quote "δ = + 1 if the transaction is a long position in the primary risk driver"
+  when option is no_option
+  value if position is up then 1 else -1
+rule position_delta "Call"
+  law "CRR 279a(1)" quote "sign = + 1 where the transaction is a bought call option or sold put option"
+  note "The formula is a picture in the law, the delta of Black and Scholes. d = (ln(P / K) + 0.5 · σ² · T) / (σ · √T), with the volatility of the law."
+  when option is bought_call|sold_call
+  value (if option is bought_call then 1 else -1)
+    * N((ln(price / strike) + 0.5 * volatility ^ 2 * expiry) / (volatility * sqrt(expiry)))
+rule position_delta "Put"
+  law "CRR 279a(1)" quote "sign = – 1 where the transaction is a sold call option or a bought put option"
+  note "The formula is a picture in the law, the delta of Black and Scholes. d = (ln(P / K) + 0.5 · σ² · T) / (σ · √T), with the volatility of the law."
+  value (if option is sold_put then 1 else -1)
+    * N(-(ln(price / strike) + 0.5 * volatility ^ 2 * expiry) / (volatility * sqrt(expiry)))
+
+result volatility "Volatility of the law" percent each trade
+rule volatility "Currencies"
+  law "CRR 279a(1)" quote "Foreign exchange All 15 %"
+  when asset is currency
+  value 15%
+rule volatility "Credit"
+  law "CRR 279a(1)" quote "Credit Single-name instrument 100 % Multiple-names instrument 80 %"
+  when asset is credit
+  value if index then 80% else 100%
+rule volatility "Shares"
+  law "CRR 279a(1)" quote "Equity Single-name instrument 120 % Multiple-names instrument 75 %"
+  when asset is equity
+  value if index then 75% else 120%
+rule volatility "Commodities"
+  law "CRR 279a(1)" quote "Commodity Electricity 150 % Other commodities (excluding electricity) 70 %"
+  when asset is commodity
+  value if family is electricity then 150% else 70%
+rule volatility "Interest rates"
+  law "CRR 279a(3)" quote "the supervisory volatility that is suitable for that formula"
+  note "50%, from the standard of the Basel Committee (CRE52.72). The EU sets it in Delegated Regulation (EU) 2021/931, with an adjustment for negative rates that is not here."
+  value 50%
+
+result adjusted_notional "Amount, adjusted for its length" money each trade
+rule adjusted_notional "Interest rates and credit: longer counts more"
+  law "CRR 279b(1)" quote "the product of the notional amount of the derivative contract and the supervisory duration factor"
+  law "CRR 279b(1)" quote "R = 5 %"
+  note "The formula is a picture in the law."
+  when asset is interest|credit
+  value notional * (exp(-5% * starts) - exp(-5% * ends)) / 5%
+rule adjusted_notional "The amount"
+  law "CRR 279b(1)" quote "the adjusted notional amount shall be the notional amount of the other payment leg"
+  law "CRR 279b(1)" quote "the product of the market price of one unit of the underlying instrument of the transaction and the number of units"
+  value notional
+
+result time_factor "Factor for the time in which values can change" percent each trade
+rule time_factor "With daily exchange: the days to close the deals"
+  law "CRR 279c(1)" quote "the margin period of risk of the netting set determined in accordance with Article 285(2) to (5)"
+  law "CRR 285(2)" quote "10 business days for all other netting sets"
+  note "The formula is a picture in the law: 1.5 · √(days / 250), with 250 business days in a year."
+  when margined
+  value 1.5 * sqrt(margin_days / 250)
+rule time_factor "Without exchange: up to one year"
+  law "CRR 279c(1)" quote "the remaining maturity of the transaction which is equal to the period of time needed for the termination of all contractual obligations"
+  note "The formula is a picture in the law. At least 10 of the 250 business days in a year."
+  value sqrt(min(max(matures, 10 / 250), 1))
+
+result risk_position "Risk of one derivative" money each trade
+rule risk_position "Direction, amount and time"
+  law "CRR 279" quote "RiskPosition = δ · AdjNot · MF"
+  value position_delta * adjusted_notional * time_factor
+
+result short_part "Up to one year" money each group
+rule short_part "Derivatives that end within a year offset each other"
+  law "CRR 280a(3)" quote "1 > 0 and <= 1"
+  value sum(risk_position where ends <= 1)
+result middle_part "One to five years" money each group
+rule middle_part "Derivatives of one to five years offset each other"
+  law "CRR 280a(3)" quote "2 > 1 and <= 5"
+  value sum(risk_position where ends > 1 and ends <= 5)
+result long_part "Above five years" money each group
+rule long_part "Derivatives above five years offset each other"
+  law "CRR 280a(3)" quote "3 > 5"
+  value sum(risk_position where ends > 5)
+
+result currency_risk "Risk of one currency" money each group
+rule currency_risk "Different lengths offset each other in part"
+  law "CRR 280a(3)" quote "Institutions shall then calculate the effective notional amount of hedging set j"
+  note "The formula is a picture in the law, with 1.4 for neighbours, and 0.6 for the short and the long part."
+  value sqrt(short_part ^ 2 + middle_part ^ 2 + long_part ^ 2 + 1.4 * short_part * middle_part
+    + 1.4 * middle_part * long_part + 0.6 * short_part * long_part)
+
+result name_factor "Factor of one name" percent each trade
+rule name_factor "Credit index"
+  law "CRR 280c(5)" quote "Investment grade 0,38 % Non-investment grade 1,06 %"
+  when asset is credit and index
+  value by name_rating (step1: 0.38%, step2: 0.38%, step3: 0.38%, else 1.06%)
+rule name_factor "Credit of one company"
+  law "CRR 280c(5)" quote "1 0,38 % 2 0,42 % 3 0,54 % 4 1,06 % 5 1,6 % 6 6,0 %"
+  when asset is credit
+  value by name_rating (step1: 0.38%, step2: 0.42%, step3: 0.54%, step4: 1.06%, step5: 1.6%, step6: 6%)
+rule name_factor "Shares"
+  law "CRR 280d(4)" quote "the supervisory factor applicable to the equity reference entity k"
+  note "32% for one company and 20% for an index. The numbers are pictures in the law."
+  when asset is equity
+  value if index then 20% else 32%
+rule name_factor "Electricity"
+  law "CRR 280e(5)" quote "for transactions concerning electricity"
+  note "40%. The number is a picture in the law."
+  when family is electricity
+  value 40%
+rule name_factor "Other commodities"
+  law "CRR 280e(5)" quote "the supervisory factor applicable to the commodity reference type k"
+  note "18%. The number is a picture in the law."
+  value 18%
+
+result name_link "How much a name moves with the market" percent each trade
+rule name_link "Credit and shares"
+  law "CRR 280c(3)" quote "the correlation factor of the credit reference entity k"
+  law "CRR 280d(3)" quote "the correlation factor of the equity reference entity k"
+  note "50% for one company and 80% for an index. The numbers are pictures in the law."
+  when asset is credit|equity
+  value if index then 80% else 50%
+rule name_link "Commodities"
+  law "CRR 280e(4)" quote "the correlation factor of the commodity risk category with a value equal to 40 %"
+  value 40%
+
+result name_add_on "Possible change of one name" money each group
+rule name_add_on "Factor times the risk"
+  law "CRR 280c(4)" quote "Institutions shall calculate the add-on for the credit reference entity k as follows"
+  law "CRR 280e(5)" quote "Institutions shall calculate the add-on for the commodity reference type k as follows"
+  value name_factor * sum(risk_position)
+
+result names_add_on "Possible change of names that move together" money each group
+rule names_add_on "They offset each other in part"
+  law "CRR 280c(3)" quote "Institutions shall calculate the credit risk category add-on for hedging set j as follows"
+  law "CRR 280e(4)" quote "Institutions shall calculate the commodity risk category add-on for hedging set j as follows"
+  note "The formula is a picture in the law."
+  value sqrt(sum(name_link * name_add_on by underlying) ^ 2
+    + sum((1 - name_link ^ 2) * name_add_on ^ 2 by underlying))
+
+result commodity_set "Commodities that can offset each other" one of
+  energy "Energy",
+  metals "Metals",
+  agriculture "Agriculture",
+  other_commodity "Other"
+  each trade
+rule commodity_set "Electricity is energy"
+  law "CRR 277a(1)" quote "energy"
+  value by family (electricity: energy, other_energy: energy, metals: metals, agriculture: agriculture, else other_commodity)
+
+result kind_add_on "Possible change of one kind of derivative" money each group
+rule kind_add_on "Interest rates: 0.5%, for each currency"
+  law "CRR 280a(2)" quote "the supervisory factor for the interest rate risk category with a value equal to 0,5 %"
+  law "CRR 277a(1)" quote "is denominated in the same currency"
+  when asset is interest
+  value sum(0.5% * currency_risk by underlying)
+rule kind_add_on "Currencies: 4%, for each pair"
+  law "CRR 280b(2)" quote "the supervisory factor for the foreign exchange risk category with a value equal to 4 %"
+  law "CRR 277a(1)" quote "is based on the same currency pair"
+  when asset is currency
+  value sum(4% * abs(sum(risk_position)) by underlying)
+rule kind_add_on "Commodities, for each kind"
+  law "CRR 280e(1)" quote "institutions shall calculate the commodity risk category add-on for a given netting set as follows"
+  when asset is commodity
+  value sum(names_add_on by commodity_set)
+rule kind_add_on "Credit and shares"
+  law "CRR 280c(2)" quote "institution shall calculate the credit risk category add-on for a given netting set as follows"
+  law "CRR 280d(2)" quote "institutions shall calculate the equity risk category add-on for a given netting set as follows"
+  value names_add_on
+
+result add_on "Possible change in value" money
+rule add_on "All kinds together"
+  law "CRR 278(1)" quote "the add-on for risk category a calculated in accordance with Articles 280a to 280f"
+  value sum(kind_add_on by asset)
+
+result current_value "Value of the derivatives, after security" money
+rule current_value "What the customer would owe today"
+  law "CRR 278(3)" quote "CMV – VM – NICA for the netting sets referred to in Article 275(2)"
+  value sum(market_value) - exchanged - independent_amount
+
+result replacement_cost "Cost to replace the derivatives today" money
+rule replacement_cost "With daily exchange"
+  law "CRR 275(2)" quote "RC = max{CMV – VM – NICA, TH + MTA – NICA, 0}"
+  when margined
+  value max(current_value, threshold + minimum_transfer - independent_amount, 0)
+rule replacement_cost "Without exchange"
+  law "CRR 275(1)" quote "RC = max{CMV – NICA, 0}"
+  value max(current_value, 0)
+
+result multiplier "Less when there is too much security" percent
+rule multiplier "Never below 5%"
+  law "CRR 278(3)" quote "Floorm = 5 %"
+  note "The formula is a picture in the law: 5% + 95% · exp(z / (2 · 95% · add-on)), where z is the value after security."
+  value if current_value >= 0 or add_on = 0 then 1
+    else min(1, 5% + 95% * exp(current_value / (2 * 95% * add_on)))
+
+result netting_exposure "Exposure of the derivatives" money
+rule netting_exposure "1.4 times today's cost and the possible change"
+  law "CRR 274(2)" quote "Exposure value = α · (RC + PFE)"
+  law "CRR 274(2)" quote "α = 1,4"
+  value 1.4 * (replacement_cost + multiplier * add_on)
+
+result derivative_exposure "Exposure of the derivatives" money
+rule derivative_exposure "No derivatives"
+  note "Nothing to add."
+  when sum(1) = 0
+  value 0
+rule derivative_exposure "Daily exchange never makes it larger"
+  law "CRR 274(3)" quote "shall be capped at the exposure value of the same netting set not subject to any form of margin agreement"
+  when margined
+  value min(netting_exposure, netting_exposure with (margined = no))
+rule derivative_exposure "One netting agreement"
+  law "CRR 274(1)" quote "An institution may calculate a single exposure value at netting set level for all the transactions covered by a contractual netting agreement"
+  value netting_exposure

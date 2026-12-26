@@ -1,0 +1,31 @@
+Article 147 CRR: Methodology to assign exposures to exposure classes
+Text from: Regulation (EU) 2024/1623
+
+2. Each exposure shall be assigned to one of the following exposure classes:
+(a) exposures to central governments and central banks;
+(aa) exposures to regional governments, local authorities and public sector entities, to be assigned to the following exposure classes:
+(i) exposures to regional governments and local authorities;
+(ii) exposures to public sector entities;
+(b) exposures to institutions;
+(c) exposures to corporates, to be assigned to the following exposure classes:
+(i) general corporates;
+(ii) specialised lending exposures;
+(iii) corporate purchased receivables;
+(d) retail exposures, to be assigned to the following exposure classes:
+(i) qualifying revolving retail exposures (“QRREs”);
+(ii) retail exposures secured by residential property;
+(iii) retail purchased receivables;
+(iv) other retail exposures;
+(e) equity exposures;
+(ea) exposures in the form of units or shares in a CIU;
+(f) items representing securitisation positions;
+(g) other non credit-obligation assets.
+[…]
+3a. By way of derogation from paragraph 2 of this Article, exposures to regional governments, local authorities and public sector entities shall be assigned to the exposure class referred to in paragraph 2, point (a), of this Article where those exposures are treated as exposures to central governments in accordance with Article 115 or 116.
+[…]
+5. To be eligible for the retail exposure class laid down in point (d) of paragraph 2, exposures shall meet the following criteria:
+(a) they shall be to one of the following:
+(ii) exposures to an SME, provided that the total amount owed to the institution and parent undertakings and its subsidiaries, including any exposure in default, by the obligor client or group of connected clients, but excluding exposures secured by residential property, up to the property value does not, to the knowledge of the institution, which shall take reasonable steps to verify the amount of that exposure, exceed EUR 1 million;
+(iii) exposures secured by residential property, including first and subsequent liens, term loans, revolving home equity lines of credit, and exposures as referred to in Article 108(4) and (5), regardless of the exposure size, provided that the exposure is either of the following:
+(1) an exposure to a natural person;
+(2) an exposure to associations or cooperatives of individuals that are regulated under national law and exist with the sole purpose of granting their members the use of a primary residence in the property securing the loan;

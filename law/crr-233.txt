@@ -1,0 +1,13 @@
+Article 233 CRR: Valuation
+Text from: Regulation (EU) No 575/2013, Regulation (EU) 2024/1623
+
+1. For the purpose of calculating the effects of unfunded credit protection in accordance with this Sub-section, the value of unfunded credit protection (G) shall be the amount that the protection provider has undertaken to pay in the event of the default or non-payment of the borrower or on the occurrence of other specified credit events.
+[…]
+3. Where unfunded credit protection is denominated in a currency different from that in which the exposure is denominated, institutions shall reduce the value of the credit protection by the application of a volatility adjustment as follows:
+where:
+G* = the amount of credit protection adjusted for foreign exchange risk,
+G = the nominal amount of the credit protection;
+Hfx = the volatility adjustment for any currency mismatch between the credit protection and the underlying obligation determined in accordance with paragraph 4.
+Where there is no currency mismatch Hfx is equal to zero.
+[…]
+4. Institutions shall base the volatility adjustments for any currency mismatch on a 10 business day liquidation period, assuming daily revaluation, and shall calculate those adjustments based on the Supervisory Volatility Adjustments Approach as set out in Article 224. Institutions shall scale up the volatility adjustments in accordance with Article 226.

@@ -1,0 +1,10 @@
+Article 201 CRR: Eligibility of protection providers under all approaches
+Text from: Regulation (EU) No 575/2013, Regulation (EU) 2024/1623
+
+1. Institutions may use the following parties as eligible providers of unfunded credit protection:
+(a) central governments and central banks;
+(b) regional governments or local authorities;
+[…]
+(f) institutions, and financial institutions for which exposures to the financial institution are treated as exposures to institutions in accordance with Article 119(5);
+[…]
+(g) where the credit protection is not provided to a securitisation exposure, other undertakings, that have a credit assessment by a nominated ECAI, including parent undertakings, subsidiaries or affiliated entities of the obligor where a direct exposure to those parent undertakings, subsidiaries or affiliated entities has a lower risk weight than the exposure to the obligor;

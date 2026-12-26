@@ -1,0 +1,45 @@
+[package]
+name = "capitallens"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+description = "What a loan or derivative costs a Nordic bank in capital, with the law behind every number"
+license = "MIT"
+repository = "https://github.com/cesarsotovalero/capitallens"
+readme = "README.md"
+keywords = ["crr", "basel", "bank-capital", "rules-as-code", "wasm"]
+categories = ["finance", "command-line-utilities", "wasm"]
+default-run = "capitallens"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+anyhow = "1"
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = "1"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "=0.2.131"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+clap = { version = "4", features = ["derive"] }
+rmcp = { version = "3.17.0", default-features = false, features = ["macros", "server", "transport-io"] }
+schemars = "1.2.3"
+tokio = { version = "1", features = ["macros", "rt"] }
+
+[dev-dependencies]
+proptest = "1"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+
+[profile.web]
+inherits = "release"
+opt-level = "s"
+strip = false # wasm-bindgen reads the names
