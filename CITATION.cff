@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it.
+type: software
+title: "CapitalLens: bank capital rules as readable text that runs"
+authors:
+  - family-names: Soto Valero
+    given-names: César
+license: MIT
+url: https://www.cesarsotovalero.net/capitallens/
+repository-code: https://github.com/cesarsotovalero/capitallens
+keywords:
+  - bank capital
+  - CRR3
+  - Basel III
+  - risk-weighted assets
+  - output floor
+  - rules as code
+  - Rust
